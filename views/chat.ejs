@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatGPT Muse</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo">ChatGPT Glow</div>
+      <nav class="sidebar-nav">
+        <form action="/" method="get">
+          <button class="sidebar-btn">+ New Chat</button>
+        </form>
+        <div class="sidebar-history-title">History</div>
+        <div class="sidebar-history-list">
+          <% history.forEach(h => { %>
+            <a class="sidebar-history-item" href="/?session=<%= h.id %>"><%= h.title %></a>
+          <% }); %>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-chat">
+      <div class="chat-intro">
+        <h1>GPT-4o</h1>
+        <h2>How can I help you today? 🌟</h2>
+        <p class="intro-subtitle">
+          Welcome to GPT-4o Glow <br/>
+          Start a conversation by typing below. I can help with questions, writing, coding, and more!
+        </p>
+        <div class="suggestions">
+          <button>Explain quantum computing</button>
+          <button>Write a creative story</button>
+          <button>Help with coding</button>
+          <button>Generate an image</button>
+        </div>
+      </div>
+
+      <div class="chat-history" id="chat-history">
+        <% messages.forEach(function(msg) { %>
+          <div class="message <%= msg.role %>"><%- msg.content %></div>
+        <% }); %>
+      </div>
+
+      <form id="chat-form" class="chat-input">
+        <input type="hidden" name="sessionId" value="<%= sessionId %>">
+        <textarea id="message" name="message" rows="2" placeholder="Type your message..." required></textarea>
+        <button type="submit" id="send-btn">Send</button>
+      </form>
+
+      <div class="loading" id="loading" style="display: none;">
+        <div class="loader"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('chat-form');
+    const chatHistory = document.getElementById('chat-history');
+    const loading = document.getElementById('loading');
+    const sendBtn = document.getElementById('send-btn');
+    const textarea = document.getElementById('message');
+    const sessionId = document.querySelector('input[name="sessionId"]').value;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = textarea.value;
+      if (!message.trim()) return;
+
+      textarea.value = '';
+      sendBtn.disabled = true;
+      loading.style.display = 'flex';
+
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, sessionId })
+      });
+
+      const data = await res.json();
+      chatHistory.innerHTML = data.messages.map(msg => `<div class="message ${msg.role}">${msg.content}</div>`).join('');
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+
+      sendBtn.disabled = false;
+      loading.style.display = 'none';
+    });
+
+    window.onload = () => {
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    };
+  </script>
+</body>
+</html>
